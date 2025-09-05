@@ -1,0 +1,16 @@
+# Build files
+*.o
+*.out
+*.exe
+*.a
+*.so
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+
+# CMake cache
+CMakeFiles/
+CMakeCache.txt
+build/
