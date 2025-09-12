@@ -4,6 +4,7 @@ std::tuple<Matrix, Matrix, Matrix> upper_bidiagonal(Matrix& M) {
     const size_t n = M.nRows();
     const size_t m = M.nCols();
 
+    const double tolerance = 1e-15;
     size_t k = std::min(n,m);
     Matrix B = M;
 
@@ -14,83 +15,74 @@ std::tuple<Matrix, Matrix, Matrix> upper_bidiagonal(Matrix& M) {
     {
         //Left householder
         std::vector<double> u_l = B.getColumn(i, i);
-        double sign = (u_l[0] >= 0)? 1.0 : -1.0;
         double n_u_l = norm(u_l);
-        u_l[0] += sign*n_u_l;
-        n_u_l = norm(u_l);
 
-        u_l = u_l*(1/n_u_l);
+        if (n_u_l > tolerance)
+        {
+            double sign = (u_l[0] >= 0)? 1.0 : -1.0;
+            u_l[0] += sign*n_u_l;
+            n_u_l = norm(u_l);
 
-        Matrix w_l(n-i, 1);
-        w_l.setColumn(u_l, 0);
-        Matrix w_l_T(1, n-i);
-        w_l_T.setRow(u_l, 0);
+            if (n_u_l > tolerance)
+            {
+                for (auto& elm: u_l) elm /= n_u_l;
 
-        Matrix Hsmall_l = Matrix::identity(n-i) - w_l*w_l_T*2.0;
-        Matrix H_l = Matrix::identity(n);
-        H_l.set_subMatrix(Hsmall_l, i, i);
+                Matrix w_l(n-i, 1);
+                w_l.setColumn(u_l, 0);
+                Matrix w_l_T(1, n-i);
+                w_l_T.setRow(u_l, 0);
 
-        Q = Q*H_l;
-        B = H_l*B;
+                Matrix Hsmall_l = Matrix::identity(n-i) - w_l*w_l_T*2.0;
+                Matrix H_l = Matrix::identity(n);
+                H_l.set_subMatrix(Hsmall_l, i, i);
+
+                Q = Q*H_l;
+                B = H_l*B;
+            }
+        }
 
 
         //Right Householder
-        if (i == k-1) continue;
-        std::vector<double> u_r = B.getRow(i, i+1);
-        sign = (u_r[0] < 0) ? -1.0 : 1.0;
-        double n_u_r = norm(u_r);
-        u_r[0] += sign*n_u_r;
-        n_u_r = norm(u_r);
-
-        u_r = u_r*(1/n_u_r);
-
-        Matrix w_r(m-i-1, 1);
-        w_r.setColumn(u_r, 0);
-        Matrix w_r_T(1, m-i-1);
-        w_r_T.setRow(u_r, 0);
-
-        Matrix Hsmall_r = Matrix::identity(m-i-1) - w_r*w_r_T*2.0;
-        Matrix H_r = Matrix::identity(m);
-        H_r.set_subMatrix(Hsmall_r, i+1, i+1);
-
-        P = P*H_r;
-        B = B*H_r;
-    }
-
-    for (size_t i {}; i < n; i++)
-    {
-        for (size_t j {}; j < n; j++)
+        if (i < k-1)
         {
-            if (std::fabs(Q(i, j)) < 1e-12) Q(i, j) = 0.0;
+            std::vector<double> u_r = B.getRow(i, i+1);
+            double n_u_r = norm(u_r);
+
+            if (n_u_r > tolerance)
+            {
+                double sign = (u_r[0] >= 0) ? 1.0 : -1.0;
+                u_r[0] += sign*n_u_r;
+                n_u_r = norm(u_r);
+
+                if (n_u_r > tolerance)
+                {
+                    u_r = u_r*(1/n_u_r);
+
+                    Matrix w_r(m-i-1, 1);
+                    w_r.setColumn(u_r, 0);
+                    Matrix w_r_T(1, m-i-1);
+                    w_r_T.setRow(u_r, 0);
+
+                    Matrix Hsmall_r = Matrix::identity(m-i-1) - w_r*w_r_T*2.0;
+                    Matrix H_r = Matrix::identity(m);
+                    H_r.set_subMatrix(Hsmall_r, i+1, i+1);
+
+                    P = P*H_r;
+                    B = B*H_r;
+                }
+            }
         }
     }
 
-    for (size_t i {}; i < n; i++)
-    {
-        for (size_t j {}; j < m; j++)
-        {
-            if (std::fabs(B(i, j)) < 1e-12) B(i, j) = 0.0;
-        }
-    }
-
-    for (size_t i {}; i < m; i++)
-    {
-        for (size_t j {}; j < m; j++)
-        {
-            if (std::fabs(P(i, j)) < 1e-12) P(i, j) = 0.0;
-        }
-    }
-    return std::make_tuple(Q, B, P);
+    return std::make_tuple(std::move(Q), std::move(B), std::move(P));
 }
 
 int main(void) {
     
     Matrix A({
-        { 4, -2,  1,  0,  3},
-        { 2,  5, -3,  1, -1},
-        { 0,  2,  4, -2,  0},
-        { 1, -1,  2,  3,  4},
-        {-2,  0,  1, -3,  2}
+        {  2, -1,  3,  0,  4 },
+        { -2,  5,  1, -3,  2 },
+        {  0, -4,  2,  1, -1 }
     });
 
     std::cout << "A\n" << A;
