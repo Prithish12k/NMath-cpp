@@ -83,12 +83,12 @@ std::vector<double> Matrix::getColumn(size_t k, size_t start) const {
 void Matrix::setColumn(const std::vector<double>& b, size_t k) {
     if (k >= nCols())
     {
-        throw std::invalid_argument("invalid index.");
+        throw std::invalid_argument("getColumns: invalid index.");
     }
 
     if (b.size() != nRows())
     {
-        throw std::invalid_argument("different column size.");
+        throw std::invalid_argument("getColumn: different column size.");
     }
 
     const size_t n = b.size();
@@ -101,7 +101,7 @@ void Matrix::setColumn(const std::vector<double>& b, size_t k) {
 
 void Matrix::swapColumns(size_t i, size_t j) {
     if (i >= nCols() || j >= nCols()) {
-        throw std::out_of_range("Column index out of bounds in swapColumns.");
+        throw std::out_of_range("swapColumns: Column index out of bounds");
     }
 
     const size_t n = nRows();
@@ -113,9 +113,9 @@ void Matrix::swapColumns(size_t i, size_t j) {
 }
 
 std::vector<double> Matrix::getRow(size_t r, size_t start, size_t end) const {
-    if (r >= rows) throw std::out_of_range("Row index out of range");
-    if (end >= nCols()) throw std::out_of_range("End index out of range");
-    if (start > end) throw std::invalid_argument("Start must be <= end");
+    if (r >= rows) throw std::out_of_range("getRow: Row index out of range");
+    if (end >= nCols()) throw std::out_of_range("getRow: End index out of range");
+    if (start > end) throw std::invalid_argument("getRow: Start must be <= end");
 
     std::vector<double> row(end - start + 1);
 
@@ -219,7 +219,7 @@ Matrix Matrix::subMatrix(const size_t s_r, const size_t s_c, const size_t e_r, c
     return Res;
 }
 
-void Matrix::set_subMatrix(const size_t i, const size_t j, const Matrix& M) {
+void Matrix::set_subMatrix(const Matrix& M, const size_t i, const size_t j) {
     if ((M.nRows() > this->nRows() - i) || (M.nCols() > this->nCols() - j)) {
         throw std::out_of_range(
             "set_subMatrix: submatrix " + std::to_string(M.nRows()) + "x" + std::to_string(M.nCols()) +
@@ -544,7 +544,7 @@ std::pair<Matrix, Matrix> Matrix::QR() const {
 
         Matrix Hsmall = Matrix::identity(n-i) - w*w_T*2.0;
         Matrix H = Matrix::identity(n);
-        H.set_subMatrix(i, i, Hsmall);
+        H.set_subMatrix(Hsmall, i, i);
 
         Q = Q*H;
         R = H*R;

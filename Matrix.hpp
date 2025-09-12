@@ -46,7 +46,7 @@ class Matrix {
         Matrix T() const;
         double trace() const;
         Matrix subMatrix(const size_t s_r, const size_t e_r, const size_t s_c, const size_t e_c) const;
-        void set_subMatrix(const size_t s_r, const size_t s_c, const Matrix& M);
+        void set_subMatrix(const Matrix& M, const size_t s_r, const size_t s_c);
         Matrix operator*(const Matrix& other) const;
         void operator*=(const Matrix& other);
         std::vector<double> operator*(const std::vector<double>& b) const;
