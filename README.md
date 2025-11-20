@@ -122,5 +122,3 @@ auto [Q, R] = A.QR();
 - `Matrix.cpp`: Implementation of the `Matrix` class methods.
 - `experimenting and testing/`: Directory containing test files and usage examples.
 
-## License
-[MIT License](LICENSE) (Assuming MIT, please verify)
